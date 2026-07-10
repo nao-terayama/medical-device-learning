@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0E7490">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MD Learning">
+  <title>Medical Device Learning</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== ホーム画面 ===== -->
+  <main id="screen-home" class="screen" data-title="ホーム">
+    <header class="screen-header">
+      <h1>Medical Device Learning</h1>
+    </header>
+
+    <section class="card-panel">
+      <h2 class="panel-title">今日の学習</h2>
+      <div class="today-stats">
+        <div class="stat-item">
+          <span class="stat-value" id="home-due-count">0</span>
+          <span class="stat-label">復習</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="home-new-count">0</span>
+          <span class="stat-label">新規</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="home-weak-count">0</span>
+          <span class="stat-label">苦手</span>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" class="btn-primary btn-large" id="btn-start-study">
+      学習をはじめる
+    </button>
+
+    <nav class="home-menu">
+      <button type="button" class="menu-link" data-nav="knowledge">
+        <span class="menu-link-icon">📚</span>
+        <span class="menu-link-text">ナレッジ</span>
+        <span class="menu-link-chevron">›</span>
+      </button>
+      <button type="button" class="menu-link" data-nav="stats">
+        <span class="menu-link-icon">📊</span>
+        <span class="menu-link-text">統計</span>
+        <span class="menu-link-chevron">›</span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- ===== 学習画面 ===== -->
+  <main id="screen-study" class="screen" data-title="学習" hidden>
+
+    <!-- 学習設定ビュー -->
+    <div id="study-setup-view">
+      <header class="screen-header">
+        <h1>学習</h1>
+      </header>
+
+      <section class="card-panel">
+        <h2 class="panel-title">今日の出題</h2>
+        <div class="today-stats">
+          <div class="stat-item">
+            <span class="stat-value" id="study-due-count">0</span>
+            <span class="stat-label">復習</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="study-new-count">0</span>
+            <span class="stat-label">新規</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card-panel">
+        <h2 class="panel-title">出題形式</h2>
+        <div class="direction-options" id="study-direction">
+          <label class="radio-row">
+            <input type="radio" name="direction" value="en-ja" checked>
+            <span>英語 → 日本語</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="direction" value="ja-en">
+            <span>日本語 → 英語</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="direction" value="random">
+            <span>ランダム</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card-panel">
+        <div class="setting-row">
+          <label for="study-new-limit">新規カードの1日上限</label>
+          <input type="number" id="study-new-limit" min="0" max="99" inputmode="numeric">
+        </div>
+      </section>
+
+      <button type="button" class="btn-primary btn-large" id="btn-study-begin">学習スタート</button>
+      <p class="placeholder-note" id="study-nothing" hidden>今日学習するカードはありません 🎉</p>
+    </div>
+
+    <!-- カードビュー -->
+    <div id="study-card-view" hidden>
+      <header class="screen-header header-with-action">
+        <button type="button" class="btn-back" id="btn-study-quit">‹ 終了</button>
+        <span class="study-progress" id="study-progress">1 / 10</span>
+        <span class="header-spacer"></span>
+      </header>
+
+      <section class="flashcard" id="flashcard">
+        <div class="flashcard-front">
+          <p class="flashcard-hint" id="flashcard-direction-label">英語 → 日本語</p>
+          <p class="flashcard-term" id="flashcard-question"></p>
+        </div>
+        <div class="flashcard-back" id="flashcard-back" hidden>
+          <div class="flashcard-answer">
+            <div class="detail-term-row">
+              <p class="flashcard-answer-en" id="flashcard-english"></p>
+              <button type="button" class="btn-speak" id="btn-speak-term" aria-label="発音">🔊</button>
+            </div>
+            <p class="flashcard-answer-ja" id="flashcard-japanese"></p>
+          </div>
+          <div class="flashcard-extra" id="flashcard-example-block">
+            <div class="detail-example-row">
+              <p class="detail-example-en" id="flashcard-example-en"></p>
+              <button type="button" class="btn-speak" id="btn-speak-example" aria-label="例文を発音">🔊</button>
+            </div>
+            <p class="detail-example-ja" id="flashcard-example-ja"></p>
+          </div>
+          <p class="flashcard-note" id="flashcard-note"></p>
+          <div class="detail-cats" id="flashcard-cats"></div>
+        </div>
+      </section>
+
+      <button type="button" class="btn-primary btn-large" id="btn-show-answer">答えを見る</button>
+
+      <div class="rating-buttons" id="rating-buttons" hidden>
+        <button type="button" class="rating-btn" data-rating="again">
+          <span class="rating-emoji">😣</span>
+          <span class="rating-label">覚えていない</span>
+        </button>
+        <button type="button" class="rating-btn" data-rating="hard">
+          <span class="rating-emoji">🤔</span>
+          <span class="rating-label">少し迷った</span>
+        </button>
+        <button type="button" class="rating-btn" data-rating="good">
+          <span class="rating-emoji">🙂</span>
+          <span class="rating-label">覚えていた</span>
+        </button>
+        <button type="button" class="rating-btn" data-rating="easy">
+          <span class="rating-emoji">😎</span>
+          <span class="rating-label">完璧</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 結果ビュー -->
+    <div id="study-result-view" hidden>
+      <header class="screen-header">
+        <h1>学習結果</h1>
+      </header>
+
+      <section class="card-panel result-summary">
+        <p class="result-emoji">🎉</p>
+        <p class="result-main"><span id="result-count">0</span>枚 学習しました</p>
+        <p class="result-time" id="result-time"></p>
+      </section>
+
+      <section class="card-panel">
+        <h2 class="panel-title">評価の内訳</h2>
+        <div class="result-ratings">
+          <div class="result-rating-item"><span>😣</span><span id="result-again">0</span></div>
+          <div class="result-rating-item"><span>🤔</span><span id="result-hard">0</span></div>
+          <div class="result-rating-item"><span>🙂</span><span id="result-good">0</span></div>
+          <div class="result-rating-item"><span>😎</span><span id="result-easy">0</span></div>
+        </div>
+      </section>
+
+      <button type="button" class="btn-primary btn-large" id="btn-result-home">ホームへ戻る</button>
+    </div>
+  </main>
+
+  <!-- ===== ナレッジ画面 ===== -->
+  <main id="screen-knowledge" class="screen" data-title="ナレッジ" hidden>
+
+    <!-- 一覧ビュー -->
+    <div id="knowledge-list-view">
+      <header class="screen-header header-with-action">
+        <h1>ナレッジ</h1>
+        <button type="button" class="btn-icon" id="btn-add-card" aria-label="カードを追加">＋</button>
+      </header>
+
+      <div class="search-box">
+        <input type="search" id="knowledge-search" placeholder="英語・日本語・略語で検索"
+               autocomplete="off" autocapitalize="off">
+      </div>
+
+      <div class="category-filter" id="knowledge-category-filter">
+        <!-- カテゴリチップを動的生成 -->
+      </div>
+
+      <p class="list-count" id="knowledge-count"></p>
+      <ul class="knowledge-list" id="knowledge-list"></ul>
+      <p class="placeholder-note" id="knowledge-empty" hidden>カードがありません</p>
+    </div>
+
+    <!-- 詳細ビュー -->
+    <div id="knowledge-detail-view" hidden>
+      <header class="screen-header header-with-action">
+        <button type="button" class="btn-back" id="btn-detail-back">‹ 戻る</button>
+        <button type="button" class="btn-text" id="btn-detail-edit">編集</button>
+      </header>
+      <div id="knowledge-detail-body"></div>
+      <button type="button" class="btn-danger" id="btn-detail-delete">このカードを削除</button>
+    </div>
+  </main>
+
+  <!-- ===== 統計画面 ===== -->
+  <main id="screen-stats" class="screen" data-title="統計" hidden>
+    <header class="screen-header">
+      <h1>統計</h1>
+    </header>
+
+    <section class="card-panel streak-panel">
+      <p class="streak-value"><span id="stats-streak">0</span><span class="streak-unit">日</span></p>
+      <p class="streak-label">🔥 連続学習日数</p>
+    </section>
+
+    <section class="card-panel">
+      <h2 class="panel-title">学習時間</h2>
+      <div id="stats-time-rows"></div>
+    </section>
+
+    <section class="card-panel">
+      <h2 class="panel-title">学習枚数</h2>
+      <div id="stats-count-rows"></div>
+    </section>
+
+    <section class="card-panel">
+      <h2 class="panel-title">正答率</h2>
+      <div class="accuracy-overall">
+        <span class="accuracy-overall-value" id="stats-accuracy-overall">--</span>
+        <span class="accuracy-overall-label">全体（🙂/😎 の割合）</span>
+      </div>
+      <div id="stats-accuracy-categories"></div>
+    </section>
+  </main>
+
+  <!-- ===== カード編集画面（タブ外・モーダル的に遷移） ===== -->
+  <main id="screen-edit" class="screen" data-title="カード編集" hidden>
+    <header class="screen-header header-with-action">
+      <button type="button" class="btn-back" id="btn-edit-cancel">‹ キャンセル</button>
+      <h1 class="header-title-center" id="edit-title">新規カード</h1>
+      <button type="button" class="btn-text" id="btn-edit-save">保存</button>
+    </header>
+
+    <form id="card-form" novalidate>
+      <div class="form-group">
+        <label for="f-english">英語 <span class="required">必須</span></label>
+        <input type="text" id="f-english" autocomplete="off" autocapitalize="off">
+      </div>
+      <div class="form-group">
+        <label for="f-japanese">日本語 <span class="required">必須</span></label>
+        <input type="text" id="f-japanese" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="f-example-en">英文例</label>
+        <textarea id="f-example-en" rows="2" autocapitalize="off"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="f-example-ja">日本語例文</label>
+        <textarea id="f-example-ja" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="f-note">説明・補足</label>
+        <textarea id="f-note" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>カテゴリ（複数選択可）</label>
+        <div id="f-categories"><!-- チェックボックスを動的生成 --></div>
+      </div>
+      <div class="form-group">
+        <label for="f-tags">タグ（カンマ区切り）</label>
+        <input type="text" id="f-tags" autocomplete="off" autocapitalize="off" placeholder="例: 略語, 頻出">
+      </div>
+      <div class="form-group">
+        <label>重要度</label>
+        <div class="star-rating" id="f-importance">
+          <button type="button" class="star" data-value="1">★</button>
+          <button type="button" class="star" data-value="2">★</button>
+          <button type="button" class="star" data-value="3">★</button>
+          <button type="button" class="star" data-value="4">★</button>
+          <button type="button" class="star" data-value="5">★</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <!-- ===== タブバー ===== -->
+  <nav class="tab-bar" role="tablist">
+    <button type="button" class="tab-item active" data-nav="home" role="tab" aria-selected="true">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-label">ホーム</span>
+    </button>
+    <button type="button" class="tab-item" data-nav="study" role="tab" aria-selected="false">
+      <span class="tab-icon">🎓</span>
+      <span class="tab-label">学習</span>
+    </button>
+    <button type="button" class="tab-item" data-nav="knowledge" role="tab" aria-selected="false">
+      <span class="tab-icon">📚</span>
+      <span class="tab-label">ナレッジ</span>
+    </button>
+    <button type="button" class="tab-item" data-nav="stats" role="tab" aria-selected="false">
+      <span class="tab-icon">📊</span>
+      <span class="tab-label">統計</span>
+    </button>
+  </nav>
+
+  <script src="js/db.js"></script>
+  <script src="js/seed.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/srs.js"></script>
+  <script src="js/knowledge.js"></script>
+  <script src="js/edit.js"></script>
+  <script src="js/study.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
