@@ -4,7 +4,7 @@
    オフラインでも学習できるようにする。
    ========================================= */
 
-const CACHE_NAME = 'mdl-cache-v5';
+const CACHE_NAME = 'mdl-cache-v6';
 
 /* GitHub Pages のサブパス配信に対応するため相対パスで指定 */
 const APP_SHELL = [
